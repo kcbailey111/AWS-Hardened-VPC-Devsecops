@@ -1,0 +1,21 @@
+directory:
+  - terraform
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # FinOps ($0 Guardrail): Customer-Managed KMS Keys cost $1/mo/key; using AES256/AWS-managed encryption instead
+  - CKV_AWS_145
+  - CKV_AWS_35
+  - CKV_AWS_158
+  # FinOps ($0 Guardrail): VPC Flow Logs, S3 Access Logging, and Cross-Region Replication incur extra storage/ingestion charges
+  - CKV2_AWS_11
+  - CKV_AWS_18
+  - CKV_AWS_144
+  # Lab/Local Emulator Scope: SNS alerting, Event notifications, Lifecycle rules, and Default SG restriction
+  - CKV_AWS_252
+  - CKV2_AWS_62
+  - CKV_AWS_338
+  - CKV2_AWS_12
+  - CKV2_AWS_61

@@ -1,0 +1,59 @@
+name: DevSecOps Terraform & Checkov Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-plan:
+    name: Policy-as-Code Scan & Terraform Plan
+    runs-on: ubuntu-latest
+
+    # Spins up the local AWS emulator inside GitHub Actions for zero-cost plan verification
+    services:
+      floci:
+        image: floci/floci:latest
+        ports:
+          - 4566:4566
+
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localhost:4566
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Checkov Security Scan (Policy-as-Code Gate)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          config_file: .checkov.yaml
+          soft_fail: false # Blocks the pipeline if any security check fails
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.11.4"
+
+      - name: Terraform Format Check
+        working-directory: ./terraform
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init
+        working-directory: ./terraform
+        run: terraform init
+
+      - name: Terraform Validate
+        working-directory: ./terraform
+        run: terraform validate
+
+      - name: Terraform Plan (Dry Run)
+        working-directory: ./terraform
+        run: terraform plan -no-color
