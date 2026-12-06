@@ -108,6 +108,15 @@ resource "aws_security_group" "private_workload_sg" {
   description = "Zero-inbound security group for private EC2 managed via SSM"
   vpc_id      = aws_vpc.main.id
 
+  # INTENTIONAL BREAK-FIX TEST — DO NOT MERGE
+  ingress {
+    description = "Insecure public SSH access"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   egress {
     description = "Allow HTTPS outbound to VPC endpoints for SSM"
     from_port   = 443
